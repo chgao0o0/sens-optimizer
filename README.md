@@ -1,0 +1,37 @@
+# Sens Optimizer v2.0
+静的サイト。index.htmlを開けばローカルで動作します。公開するには、このフォルダをNetlify Drop等にアップロードしてください。
+
+## 更新
+- games.js: ゲーム追加、初期感度、入力精度
+- engine.js: GAA式・PSA式の計算、終了条件
+- app.js: 画面操作、CSV出力
+- style.css: デザイン
+- index.html: 画面構成
+
+PSAは基準の0.5倍と1.5倍を比較し、勝者と中点を次の上下限とする一般的な実装。原典の全手順を厳密再現したものではありません。GAAは三分探索の独立実装。ゲーム別初期値は暫定値で、DPIや個人の好みに合わせて変更してください。ADS換算は行いません。
+
+## GitHub Pages で公開（初回のみ）
+1. GitHubで空の公開リポジトリ `sens-optimizer` を作成する。
+2. このフォルダで以下を実行する（YOUR_NAME は自分の GitHub ID）。
+
+```sh
+git init -b main
+git add .
+git commit -m "Initial release v2.0"
+git remote add origin https://github.com/YOUR_NAME/sens-optimizer.git
+git push -u origin main
+```
+
+3. GitHub の Settings → Pages → Build and deployment → Deploy from a branch → main / (root) → Save。
+4. Pages に表示された公開 URL を共有する。
+
+## アップデート
+修正後、`node test.js` で確認してから以下を実行する。
+
+```sh
+git add .
+git commit -m "Update optimizer"
+git push
+```
+
+同じ公開 URL に更新が反映されます。GitHub Actions でも探索ロジックを自動検査します。
