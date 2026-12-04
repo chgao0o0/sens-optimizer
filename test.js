@@ -25,3 +25,6 @@ assert.deepEqual(gamePreset(GAMES.at(-1),1600),gamePreset(GAMES.at(-1),800));
 assert.equal(validDpi(0),false);assert.throws(()=>gamePreset(GAMES[0],0));
 for(const game of GAMES)for(const dpi of [100,400,800,1600,3200,64000]){const p=gamePreset(game,dpi);assert(p.low>0&&p.high>p.low);for(const method of ['gaa','psa'])E.create(method,p.low,p.high,p.base,8,game.digits);}
 console.log('PASS: DPI presets');
+
+for(const game of GAMES)for(const dpi of [400,800,1600,3200])for(const method of ['gaa','psa']){const p=gamePreset(game,dpi);for(let mask=0;mask<256;mask++){let s=E.create(method,p.low,p.high,p.base,8,game.digits);while(!E.done(s)){const [a,b]=E.candidates(s);assert(a<b);assert.equal(a,Number(a.toFixed(game.digits)));assert.equal(b,Number(b.toFixed(game.digits)));const n=E.choose(s,mask&(1<<s.history.length)?'high':'low');assert.deepEqual(E.undo(n),s);s=n;}assert.equal(E.result(s),Number(E.result(s).toFixed(game.digits)));}}
+console.log('PASS: game precision and exploration paths');
