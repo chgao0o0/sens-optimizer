@@ -1,4 +1,4 @@
-# Sens Optimizer v2.0
+# Sens Optimizer v2.4
 静的サイト。index.htmlを開けばローカルで動作します。公開するには、このフォルダをNetlify Drop等にアップロードしてください。
 
 ## 更新
@@ -35,3 +35,6 @@ git push
 ```
 
 同じ公開 URL に更新が反映されます。GitHub Actions でも探索ロジックを自動検査します。
+
+## 入力精度
+通常のゲーム内設定を想定した表示・入力単位。VALORANT/CS2/TF2: 0.001、Apex/OW2/CoD: 0.01、Fortnite: 0.1%、R6: 1、カスタム: 0.0001。コンソールや設定ファイルの追加精度は対象外。TF2・CoDなど未実機確認の精度は暫定。参考: https://www.convertsens.com/methodology および https://betrefs.gg/sens-converter 。
