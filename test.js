@@ -16,3 +16,12 @@ for(const method of ['gaa','psa']){
 assert.deepEqual(E.candidates(E.create('gaa',.2,.47,.335,8,3)),[.29,.38]);
 assert.throws(()=>E.create('gaa',.5,.2,.335,8,3));
 console.log('PASS: 512 exploration paths, undo, range validation');
+
+const {GAMES,gamePreset,validDpi}=require('./games');
+assert.deepEqual(gamePreset(GAMES[0],800),{low:.1,high:.6,base:.3});
+assert.deepEqual(gamePreset(GAMES[0],1600),{low:.05,high:.3,base:.15});
+assert.deepEqual(gamePreset(GAMES[0],400),{low:.2,high:1.2,base:.6});
+assert.deepEqual(gamePreset(GAMES.at(-1),1600),gamePreset(GAMES.at(-1),800));
+assert.equal(validDpi(0),false);assert.throws(()=>gamePreset(GAMES[0],0));
+for(const game of GAMES)for(const dpi of [100,400,800,1600,3200,64000]){const p=gamePreset(game,dpi);assert(p.low>0&&p.high>p.low);for(const method of ['gaa','psa'])E.create(method,p.low,p.high,p.base,8,game.digits);}
+console.log('PASS: DPI presets');
