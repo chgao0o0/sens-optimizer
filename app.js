@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);let method='gaa',state,activeGame,activeDpi;
 const game=()=>GAMES.find(g=>g.id===$('game').value);
-for(const id of ['game','turnGame'])for(const g of GAMES){const o=document.createElement('option');o.value=g.id;o.textContent=g.name;$(id).append(o);}
+for(const id of ['game','turnGame','turnTargetGame'])for(const g of GAMES){const o=document.createElement('option');o.value=g.id;o.textContent=g.name;$(id).append(o);}
 
 let turnOpened=false;
 function showPanel(panel){
@@ -15,36 +15,64 @@ function openTurn(sourceGame,sourceDpi,sourceSensitivity){
   $('turnDpi').value=sourceGame?sourceDpi:$('dpi').value;
   $('turnSensitivity').value=sourceSensitivity??'';
  }
- if(sourceGame)$('turnMode').value='forward';
  turnOpened=true;
  showPanel('turn');
  renderTurn();
 }
+function turnNumber(n,d){
+ return n<.5*10**(-d)?n.toExponential(3):n.toLocaleString('ja-JP',{useGrouping:false,maximumFractionDigits:d});
+}
+function turnSensitivityText(n,game){return turnNumber(n,6)+(game.percent?'%':'');}
+function renderReverse(selected,dpi,yaw){
+ $('turnReverseSensitivity').textContent=$('turnReverseEdpi').textContent='—';
+ $('turnReverseError').textContent='';
+ const distance=$('turnDistance');
+ if(distance.value===''&&!distance.validity.badInput)return;
+ try{
+  const values=Turn.fromDistance(dpi,yaw,Number($('turnAngle').value),distance.valueAsNumber,selected.percent);
+  $('turnReverseSensitivity').textContent=turnSensitivityText(values.sensitivity,selected);
+  $('turnReverseEdpi').textContent=turnNumber(values.edpi,3);
+ }catch(e){$('turnReverseError').textContent=e.message;}
+}
 function renderTurn(){
- const selected=GAMES.find(g=>g.id===$('turnGame').value);
- const reverse=$('turnMode').value==='reverse';
- $('turnSensitivityLabel').hidden=reverse;
- $('turnAngleLabel').hidden=$('turnDistanceLabel').hidden=$('turnSensitivityResult').hidden=!reverse;
- $('turnYawLabel').hidden=selected.yaw!==undefined;
- $('turnNote').textContent=selected.turnNote||'';
+ const source=GAMES.find(g=>g.id===$('turnGame').value);
+ const target=GAMES.find(g=>g.id===$('turnTargetGame').value);
+ $('turnYawLabel').hidden=source.yaw!==undefined;
+ $('turnTargetYawLabel').hidden=!target||target.yaw!==undefined;
+ $('turnNote').textContent=source.turnNote||'';
+ $('turnTargetNote').textContent=target?.turnNote||'';
  $('turnError').textContent='';
- for(const id of ['turnHalf','turnFull','turnEdpi','turnEstimated'])$(id).textContent='—';
+ for(const id of ['turnHalf','turnFull','turnEdpi','turnEstimated','turnTargetEdpi'])$(id).textContent='—';
 
  const dpi=$('turnDpi').valueAsNumber;
- const yaw=selected.yaw??$('turnYaw').valueAsNumber;
+ const yaw=source.yaw??$('turnYaw').valueAsNumber;
+ renderReverse(source,dpi,yaw);
+
+ const sensitivity=$('turnSensitivity');
+ if(sensitivity.value===''&&!sensitivity.validity.badInput)return;
+ let values;
  try{
-  const values=reverse
-   ?Turn.fromDistance(dpi,yaw,Number($('turnAngle').value),$('turnDistance').valueAsNumber,selected.percent)
-   :Turn.fromSensitivity(dpi,yaw,$('turnSensitivity').valueAsNumber,selected.percent);
-  const format=(n,d)=>n<.5*10**(-d)?n.toExponential(3):n.toLocaleString('ja-JP',{useGrouping:false,maximumFractionDigits:d});
-  $('turnHalf').textContent=format(values.half,3)+' cm';
-  $('turnFull').textContent=format(values.full,3)+' cm';
-  $('turnEdpi').textContent=format(values.edpi,3);
-  if(reverse)$('turnEstimated').textContent=format(values.sensitivity,6)+(selected.percent?'%':'');
- }catch(e){$('turnError').textContent=e.message;}
+  values=Turn.fromSensitivity(dpi,yaw,sensitivity.valueAsNumber,source.percent);
+ }catch(e){
+  $('turnError').textContent='元の設定：'+e.message;
+  return;
+ }
+ $('turnHalf').textContent=turnNumber(values.half,3)+' cm';
+ $('turnFull').textContent=turnNumber(values.full,3)+' cm';
+ $('turnEdpi').textContent=turnNumber(values.edpi,3);
+ if(!target)return;
+
+ const targetDpi=$('turnTargetDpi');
+ const convertedDpi=targetDpi.value===''&&!targetDpi.validity.badInput?dpi:targetDpi.valueAsNumber;
+ const targetYaw=target.yaw??$('turnTargetYaw').valueAsNumber;
+ try{
+  const converted=Turn.fromDistance(convertedDpi,targetYaw,360,values.full,target.percent);
+  $('turnEstimated').textContent=turnSensitivityText(converted.sensitivity,target);
+  $('turnTargetEdpi').textContent=turnNumber(converted.edpi,3);
+ }catch(e){$('turnError').textContent='変換先：'+e.message;}
 }
-for(const id of ['turnMode','turnGame','turnAngle'])$(id).addEventListener('change',renderTurn);
-for(const id of ['turnDpi','turnSensitivity','turnDistance','turnYaw'])$(id).addEventListener('input',renderTurn);
+for(const id of ['turnGame','turnTargetGame','turnAngle'])$(id).addEventListener('change',renderTurn);
+for(const id of ['turnDpi','turnSensitivity','turnDistance','turnYaw','turnTargetDpi','turnTargetYaw'])$(id).addEventListener('input',renderTurn);
 $('turn').onclick=()=>openTurn();
 $('turnFromResult').onclick=()=>{
  if(state&&Engine.done(state)){

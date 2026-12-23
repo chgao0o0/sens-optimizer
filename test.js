@@ -54,3 +54,13 @@ assert.throws(()=>Turn.fromSensitivity(800,.07,Number.MAX_VALUE),/範囲/);
 assert.throws(()=>Turn.fromDistance(800,.07,90,20),/180/);
 assert.throws(()=>Turn.fromDistance(800,.07,180,0),/目標距離/);
 console.log('PASS: hip-fire turn distances, sensitivity inverse, percent eDPI, validation');
+
+const cs2=Turn.fromDistance(800,.022,360,valorant.full);
+close(cs2.sensitivity,1.2727272727272727);
+close(cs2.edpi,1018.1818181818181);
+close(Turn.fromDistance(1600,.022,360,valorant.full).sensitivity,cs2.sensitivity/2);
+const fortnite=Turn.fromDistance(800,.005555,360,valorant.full,true);
+close(fortnite.edpi,800*fortnite.sensitivity/100);
+close(Turn.fromSensitivity(800,.005555,fortnite.sensitivity,true).full,valorant.full);
+close(Turn.fromDistance(800,.07,360,cs2.full).sensitivity,.4);
+console.log('PASS: cross-game sensitivity at equal and different DPI');

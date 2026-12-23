@@ -1,23 +1,44 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sens Optimizer</title><link rel="stylesheet" href="style.css?v=2.5"><script defer src="games.js?v=2.5"></script><script defer src="engine.js"></script><script defer src="turn.js?v=2.5"></script><script defer src="app.js?v=2.5"></script></head><body><main><header><h1>Sens Optimizer</h1><p>FPSの感度を、2つの候補から絞り込む。</p></header><nav aria-label="ツールと探索方法"><button id="gaa" class="tab" aria-pressed="true">GAA式</button><button id="psa" class="tab" aria-pressed="false">PSA式</button><button id="turn" class="tab" aria-pressed="false" aria-controls="turnCalculator">振り向き計算</button></nav><div id="exploration"><section><div class="settings"><label>ゲーム<select id="game"></select></label><label>マウスDPI<input id="dpi" type="number" min="100" max="64000" step="1" value="800"></label><label id="lowLabel">最低感度<input id="low" type="number" step="any" value="0.100"></label><label id="highLabel">最高感度<input id="high" type="number" step="any" value="0.600"></label><label id="baseLabel" hidden>基準感度<input id="base" type="number" step="any" value="0.300"></label><label>比較回数<input id="rounds" type="number" min="1" max="20" value="8"></label></div><p class="hint">ゲーム・DPI変更時は初期感度を再設定します（800 DPI基準、カスタムは換算なし）。</p><p id="precision" class="hint"></p><p id="hint" class="hint"></p><button id="start">開始</button><p id="error" role="alert"></p></section><section id="work" hidden><div class="line"><span id="step"></span><span id="range"></span></div><progress id="progress" max="8" value="0"></progress><p id="instruction">2つの感度を試し、スコアが高い方を選択。</p><div id="choices" class="choices"><div><button id="chooseLow" class="choice"><small>LOW</small><strong id="a"></strong><span>こちらを選ぶ</span></button><button class="link" id="copyA">コピー</button></div><div><button id="chooseHigh" class="choice"><small>HIGH</small><strong id="b"></strong><span>こちらを選ぶ</span></button><button class="link" id="copyB">コピー</button></div></div><div id="result" hidden><small id="resultLabel">推奨感度</small><strong id="value"></strong><button id="copyResult">コピー</button> <button id="turnFromResult">振り向き距離を見る</button></div><div class="line actions"><button id="undo" title="直前の選択を取り消す">← 一つ前に戻る</button><button id="finish">ここで終了</button></div><details><summary>比較履歴</summary><table><thead><tr><th>回</th><th>LOW</th><th>HIGH</th><th>選択</th></tr></thead><tbody id="history"></tbody></table></details><div class="line actions"><button id="export" disabled>結果をCSV出力</button><button id="share">URLをコピー</button></div><p id="status" aria-live="polite"></p></section></div>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sens Optimizer</title><link rel="stylesheet" href="style.css?v=2.6"><script defer src="games.js?v=2.6"></script><script defer src="engine.js"></script><script defer src="turn.js?v=2.6"></script><script defer src="app.js?v=2.6"></script></head><body><main><header><h1>Sens Optimizer</h1><p>FPSの感度を、2つの候補から絞り込む。</p></header><nav aria-label="ツールと探索方法"><button id="gaa" class="tab" aria-pressed="true">GAA式</button><button id="psa" class="tab" aria-pressed="false">PSA式</button><button id="turn" class="tab" aria-pressed="false" aria-controls="turnCalculator">振り向き計算</button></nav><div id="exploration"><section><div class="settings"><label>ゲーム<select id="game"></select></label><label>マウスDPI<input id="dpi" type="number" min="100" max="64000" step="1" value="800"></label><label id="lowLabel">最低感度<input id="low" type="number" step="any" value="0.100"></label><label id="highLabel">最高感度<input id="high" type="number" step="any" value="0.600"></label><label id="baseLabel" hidden>基準感度<input id="base" type="number" step="any" value="0.300"></label><label>比較回数<input id="rounds" type="number" min="1" max="20" value="8"></label></div><p class="hint">ゲーム・DPI変更時は初期感度を再設定します（800 DPI基準、カスタムは換算なし）。</p><p id="precision" class="hint"></p><p id="hint" class="hint"></p><button id="start">開始</button><p id="error" role="alert"></p></section><section id="work" hidden><div class="line"><span id="step"></span><span id="range"></span></div><progress id="progress" max="8" value="0"></progress><p id="instruction">2つの感度を試し、スコアが高い方を選択。</p><div id="choices" class="choices"><div><button id="chooseLow" class="choice"><small>LOW</small><strong id="a"></strong><span>こちらを選ぶ</span></button><button class="link" id="copyA">コピー</button></div><div><button id="chooseHigh" class="choice"><small>HIGH</small><strong id="b"></strong><span>こちらを選ぶ</span></button><button class="link" id="copyB">コピー</button></div></div><div id="result" hidden><small id="resultLabel">推奨感度</small><strong id="value"></strong><button id="copyResult">コピー</button> <button id="turnFromResult">振り向き距離を見る</button></div><div class="line actions"><button id="undo" title="直前の選択を取り消す">← 一つ前に戻る</button><button id="finish">ここで終了</button></div><details><summary>比較履歴</summary><table><thead><tr><th>回</th><th>LOW</th><th>HIGH</th><th>選択</th></tr></thead><tbody id="history"></tbody></table></details><div class="line actions"><button id="export" disabled>結果をCSV出力</button><button id="share">URLをコピー</button></div><p id="status" aria-live="polite"></p></section></div>
 <section id="turnCalculator" aria-labelledby="turnTitle" hidden>
- <h2 id="turnTitle">振り向き計算</h2>
- <div class="settings">
-  <label>計算モード<select id="turnMode"><option value="forward">感度から距離を計算</option><option value="reverse">距離から感度を逆算</option></select></label>
-  <label>ゲーム<select id="turnGame"></select></label>
-  <label>マウスDPI<input id="turnDpi" type="number" min="100" max="64000" step="1" inputmode="numeric" value="800"></label>
-  <label id="turnSensitivityLabel">ゲーム内感度<input id="turnSensitivity" type="number" step="any" inputmode="decimal"></label>
-  <label id="turnAngleLabel" hidden>目標の回転角度<select id="turnAngle"><option value="180">180°</option><option value="360">360°</option></select></label>
-  <label id="turnDistanceLabel" hidden>目標距離（cm）<input id="turnDistance" type="number" step="any" inputmode="decimal"></label>
-  <label id="turnYawLabel" hidden>水平回転係数（感度1の度／カウント）<input id="turnYaw" type="number" step="any" inputmode="decimal"></label>
+ <h2 id="turnTitle">別ゲームに感度を変換</h2>
+ <div class="turn-settings">
+  <fieldset>
+   <legend>元の設定</legend>
+   <label>ゲーム<select id="turnGame"></select></label>
+   <label>マウスDPI<input id="turnDpi" type="number" min="100" max="64000" step="1" inputmode="numeric" value="800"></label>
+   <label>ゲーム内感度<input id="turnSensitivity" type="number" step="any" inputmode="decimal"></label>
+   <label id="turnYawLabel" hidden>水平回転係数（感度1の度／カウント）<input id="turnYaw" type="number" step="any" inputmode="decimal"></label>
+   <p id="turnNote" class="hint"></p>
+  </fieldset>
+  <fieldset>
+   <legend>変換先</legend>
+   <label>ゲーム<select id="turnTargetGame"><option value="" disabled selected>変換先を選ぶ</option></select></label>
+   <label>マウスDPI<input id="turnTargetDpi" type="number" min="100" max="64000" step="1" inputmode="numeric" placeholder="空欄なら元と同じ"></label>
+   <label id="turnTargetYawLabel" hidden>水平回転係数（感度1の度／カウント）<input id="turnTargetYaw" type="number" step="any" inputmode="decimal"></label>
+   <p id="turnTargetNote" class="hint"></p>
+  </fieldset>
  </div>
- <p id="turnNote" class="hint"></p>
  <p id="turnError" role="status"></p>
  <dl class="turn-results">
-  <div id="turnSensitivityResult" hidden><dt>逆算した感度</dt><dd id="turnEstimated">—</dd></div>
+  <div class="turn-primary"><dt>変換先の感度</dt><dd id="turnEstimated">—</dd></div>
+  <div><dt>変換先のeDPI</dt><dd id="turnTargetEdpi">—</dd></div>
   <div><dt>180°の振り向き</dt><dd id="turnHalf">—</dd></div>
   <div><dt>360°の振り向き</dt><dd id="turnFull">—</dd></div>
-  <div><dt>eDPI</dt><dd id="turnEdpi">—</dd></div>
+  <div><dt>元のeDPI</dt><dd id="turnEdpi">—</dd></div>
  </dl>
- <p class="hint">PCの通常視点での水平回転の目安です。ADSやマウス加速は含みません。<a href="https://www.convertsens.com/methodology">計算式と係数の出典</a></p>
+ <p class="hint">PCの通常視点で、同じ距離を動かしたときの水平回転を揃えます。変換先の感度はゲーム内の入力単位に丸める前の値です。<a href="https://www.convertsens.com/methodology">計算式と係数の出典</a></p>
+ <details id="turnReverse">
+  <summary>振り向き距離から感度を逆算</summary>
+  <p class="hint">上の「元の設定」のゲームとDPIで計算します。</p>
+  <div class="settings">
+   <label>目標の回転角度<select id="turnAngle"><option value="180">180°</option><option value="360">360°</option></select></label>
+   <label>目標距離（cm）<input id="turnDistance" type="number" step="any" inputmode="decimal"></label>
+  </div>
+  <dl class="turn-results">
+   <div><dt>逆算した感度</dt><dd id="turnReverseSensitivity">—</dd></div>
+   <div><dt>逆算したeDPI</dt><dd id="turnReverseEdpi">—</dd></div>
+  </dl>
+  <p id="turnReverseError" role="status"></p>
+ </details>
 </section>
-<footer>GAA式は <a href="https://akiradeveloper.github.io/aim-optimizer/">Aim Optimizer</a> を参考にした独立実装。PSA式は一般的な上下限比較方式。結果は候補値であり、実戦での最適性を保証しません。<br>v2.5</footer></main></body></html>
+<footer>GAA式は <a href="https://akiradeveloper.github.io/aim-optimizer/">Aim Optimizer</a> を参考にした独立実装。PSA式は一般的な上下限比較方式。結果は候補値であり、実戦での最適性を保証しません。<br>v2.6</footer></main></body></html>
